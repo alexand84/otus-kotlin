@@ -6,8 +6,8 @@ openapi-generator = "7.12.0"
 jackson = "2.18.3"
 
 # BASE
-jvm-compiler = "21"
-jvm-language = "21"
+jvm-compiler = "25"
+jvm-language = "25"
 
 [libraries]
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junit" }

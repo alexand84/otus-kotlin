@@ -16,5 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "traffic-analyzer"
 
-include(":api-v1")
-include(":netflow-receiver")
+include(":ta-api-specs")
+include(":ta-api-v1")
