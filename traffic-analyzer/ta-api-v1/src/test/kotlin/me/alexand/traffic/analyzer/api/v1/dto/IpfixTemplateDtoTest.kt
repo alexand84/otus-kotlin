@@ -14,7 +14,7 @@ class IpfixTemplateDtoTest : AbstractDtoTest() {
             sensorId = UUID.fromString("00000000-0000-0000-0000-000000000002"),
             observationDomainId = 42L,
             templateId = 256,
-            updatedAt = OffsetDateTime.parse("2026-11-27T10:38:05Z"),
+            exportedAt = OffsetDateTime.parse("2026-11-27T10:38:05Z"),
             fields = listOf(
                 TemplateFieldDto(
                     id = 1L,
@@ -22,7 +22,6 @@ class IpfixTemplateDtoTest : AbstractDtoTest() {
                     position = 0,
                     enterpriseId = 0L,
                     elementId = 1,
-                    length = 4,
                 ),
             ),
         )

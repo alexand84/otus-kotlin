@@ -13,8 +13,6 @@ servers:
     description: Локальный API-шлюз (Envoy)
 
 tags:
-  - name: Справочники
-    description: Значения перечислений для выпадающих списков и фильтров UI.
   - name: Информационные элементы
     description: Справочник информационных элементов IPFIX.
   - name: Сенсоры
@@ -25,22 +23,6 @@ tags:
     description: Динамические отчёты по трафику на основе ClickHouse.
 
 paths:
-  /api/v1/dictionaries:
-    get:
-      tags:
-        - Справочники
-      operationId: getDictionaries
-      summary: Получить справочники перечислений для UI
-      description: Возвращает все значения перечислений, используемые UI для выпадающих списков и фильтров.
-      responses:
-        '200':
-          description: Справочники
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DictionariesDto'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
 
   /api/v1/elements:
     get:
@@ -192,15 +174,36 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /api/v1/sensors/{id}:
+  /api/v1/sensors/{sensorId}:
     parameters:
-      - name: id
+      - name: sensorId
         in: path
         required: true
         description: Идентификатор сенсора.
         schema:
           type: string
           format: uuid
+    get:
+      tags:
+        - Сенсоры
+      operationId: getSensor
+      summary: Получить сенсор с шаблонами
+      description: |
+        Возвращает сенсор с вычисленным статусом и его активные шаблоны
+        с расшифровкой информационных элементов для отображения в UI.
+      responses:
+        '200':
+          description: Сенсор и его активные шаблоны
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorWithTemplatesDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     patch:
       tags:
         - Сенсоры
@@ -242,34 +245,71 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /api/v1/sensors/{sensorId}/templates:
-    parameters:
-      - name: sensorId
-        in: path
+  /api/v1/sensors/heartbeat:
+    post:
+      tags:
+        - Сенсоры
+      operationId: sensorHeartbeat
+      summary: Принять пакетную статистику сенсоров
+      description: |
+        Принимает от коллектора пакетную статистику по сенсорам и фиксирует
+        активность самого коллектора.
+      requestBody:
         required: true
-        description: Идентификатор сенсора.
-        schema:
-          type: string
-          format: uuid
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorHeartbeatRequestDto'
+      responses:
+        '204':
+          description: Статистика принята
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/templates:
     get:
       tags:
         - Шаблоны
-      operationId: getSensorTemplates
-      summary: Получить активные шаблоны сенсора
-      description: |
-        Возвращает активные шаблоны сенсора с расшифровкой информационных
-        элементов для отображения в UI.
+      operationId: getTemplates
+      summary: Получить все шаблоны
+      description: Выгрузка всех шаблонов при старте коллектора для прогрева кэша.
       responses:
         '200':
-          description: Шаблоны сенсора
+          description: Шаблоны
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/IpfixTemplateDto'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+        - Шаблоны
+      operationId: saveTemplate
+      summary: Принять шаблон от коллектора
+      description: |
+        Принимает описание шаблона от коллектора. Если шаблон с такими же
+        экспортёром, доменом наблюдения и идентификатором уже существует,
+        он обновляется.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateDefinitionDto'
+      responses:
+        '200':
+          description: Шаблон сохранён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IpfixTemplateDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -378,32 +418,6 @@ components:
     IpAddressDto:
       type: string
       description: IPv4- или IPv6-адрес.
-
-    DictionariesDto:
-      type: object
-      description: Значения перечислений, доступные UI.
-      required:
-        - dataTypes
-        - roles
-        - aggregations
-        - filterOperators
-      properties:
-        dataTypes:
-          type: array
-          items:
-            $ref: '#/components/schemas/DataType'
-        roles:
-          type: array
-          items:
-            $ref: '#/components/schemas/ElementRole'
-        aggregations:
-          type: array
-          items:
-            $ref: '#/components/schemas/AggregationType'
-        filterOperators:
-          type: array
-          items:
-            $ref: '#/components/schemas/FilterOperator'
 
     InformationElementDto:
       type: object
@@ -560,6 +574,124 @@ components:
           maxLength: 255
           description: Новое имя сенсора.
 
+    SensorWithTemplatesDto:
+      description: Сенсор и его активные шаблоны.
+      allOf:
+        - $ref: '#/components/schemas/SensorDto'
+        - type: object
+          required:
+            - templates
+          properties:
+            templates:
+              type: array
+              items:
+                $ref: '#/components/schemas/IpfixTemplateDto'
+
+    SensorHeartbeatRequestDto:
+      type: object
+      description: |
+        Пакетная статистика активности сенсоров от коллектора за интервал
+        с предыдущей отправки heartbeat.
+      required:
+        - sensors
+      properties:
+        sensors:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/SensorHeartbeatDto'
+
+    SensorHeartbeatDto:
+      type: object
+      description: Статистика одного сенсора за интервал с предыдущей отправки heartbeat.
+      required:
+        - exporterIp
+        - observationDomainId
+        - packetsReceived
+        - lastSeenAt
+      properties:
+        exporterIp:
+          $ref: '#/components/schemas/IpAddressDto'
+        observationDomainId:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 4294967295
+          description: Идентификатор домена наблюдения из заголовка IPFIX.
+        packetsReceived:
+          type: integer
+          format: int64
+          minimum: 0
+          description: |
+            Количество пакетов, принятых от сенсора за интервал с предыдущей
+            отправки статистики (приращение). Накопительный счётчик ведёт
+            backend, а не коллектор.
+        lastSeenAt:
+          type: string
+          format: date-time
+          description: Время получения последнего пакета.
+
+    TemplateFieldDefinitionDto:
+      type: object
+      description: Описание поля входящего шаблона IPFIX.
+      required:
+        - position
+        - enterpriseId
+        - elementId
+      properties:
+        position:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 65535
+          description: Позиция поля в шаблоне, начиная с нуля.
+        enterpriseId:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 4294967295
+          description: Номер предприятия из пакета шаблона.
+        elementId:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 65535
+          description: Код элемента из пакета шаблона.
+
+    TemplateDefinitionDto:
+      type: object
+      description: Определение шаблона IPFIX, полученное от сенсора.
+      required:
+        - exporterIp
+        - observationDomainId
+        - templateId
+        - exportedAt
+        - fields
+      properties:
+        exporterIp:
+          $ref: '#/components/schemas/IpAddressDto'
+        observationDomainId:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 4294967295
+          description: Домен наблюдения шаблона.
+        templateId:
+          type: integer
+          format: int32
+          minimum: 256
+          maximum: 65535
+          description: Идентификатор шаблона, назначенный сенсором.
+        exportedAt:
+          type: string
+          format: date-time
+          description: Время экспорта шаблона сенсором.
+        fields:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/TemplateFieldDefinitionDto'
+
     TemplateFieldDto:
       type: object
       description: Поле (слот) внутри шаблона IPFIX.
@@ -569,7 +701,6 @@ components:
         - position
         - enterpriseId
         - elementId
-        - length
       properties:
         id:
           type: integer
@@ -599,12 +730,6 @@ components:
           minimum: 0
           maximum: 65535
           description: Код элемента из пакета шаблона.
-        length:
-          type: integer
-          format: int32
-          minimum: 1
-          maximum: 65535
-          description: Длина поля в байтах.
         informationElement:
           description: Расшифрованный информационный элемент; отсутствует, если элемент неизвестен.
           allOf:
@@ -618,7 +743,7 @@ components:
         - sensorId
         - observationDomainId
         - templateId
-        - updatedAt
+        - exportedAt
         - fields
       properties:
         id:
@@ -642,10 +767,10 @@ components:
           minimum: 256
           maximum: 65535
           description: Идентификатор шаблона, назначенный сенсором.
-        updatedAt:
+        exportedAt:
           type: string
           format: date-time
-          description: Время последнего получения или обновления шаблона.
+          description: Время экспорта шаблона сенсором.
         fields:
           type: array
           items:
