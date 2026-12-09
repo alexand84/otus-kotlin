@@ -1,10 +1,10 @@
 package me.alexand.traffic.analyzer.common.context
 
-import me.alexand.traffic.analyzer.common.models.Sensor
-import me.alexand.traffic.analyzer.common.models.SensorCreate
-import me.alexand.traffic.analyzer.common.models.SensorFilter
-import me.alexand.traffic.analyzer.common.models.SensorHeartbeat
-import me.alexand.traffic.analyzer.common.models.SensorUpdate
+import me.alexand.traffic.analyzer.common.models.sensors.Sensor
+import me.alexand.traffic.analyzer.common.models.sensors.SensorAction
+import me.alexand.traffic.analyzer.common.models.sensors.SensorFilter
+import me.alexand.traffic.analyzer.common.models.sensors.SensorHeartbeat
+import me.alexand.traffic.analyzer.common.models.sensors.SensorUpdate
 import java.util.*
 
 /**
@@ -12,9 +12,9 @@ import java.util.*
  *
  * @author Alexander Sidorov
  */
-var HandlerContext.sensorId: UUID by RequiredAttribute()
+var HandlerContext.sensorAction: SensorAction? by OptionalAttribute()
 
-var HandlerContext.sensorCreate: SensorCreate? by OptionalAttribute()
+var HandlerContext.sensorId: UUID by RequiredAttribute()
 
 var HandlerContext.sensorUpdate: SensorUpdate? by OptionalAttribute()
 

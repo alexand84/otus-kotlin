@@ -20,195 +20,136 @@ tags:
   - name: Шаблоны
     description: Шаблоны IPFIX, анонсированные сенсорами.
   - name: Отчёты
-    description: Динамические отчёты по трафику на основе ClickHouse.
+    description: Динамические отчёты по трафику.
 
 paths:
 
-  /api/v1/elements:
-    get:
-      tags:
-        - Информационные элементы
-      operationId: getInformationElements
-      summary: Получить список информационных элементов
-      description: Возвращает полный справочник информационных элементов.
-      parameters:
-        - name: search
-          in: query
-          required: false
-          description: Поиск без учёта регистра по системному или отображаемому имени.
-          schema:
-            type: string
-            maxLength: 128
-        - name: role
-          in: query
-          required: false
-          description: Фильтр по аналитической роли.
-          schema:
-            $ref: '#/components/schemas/ElementRole'
-      responses:
-        '200':
-          description: Информационные элементы
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/InformationElementDto'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+  /api/v1/elements/list:
     post:
       tags:
         - Информационные элементы
-      operationId: createInformationElement
-      summary: Создать пользовательский информационный элемент
-      description: |
-        Создаёт пользовательский информационный элемент. Сервер назначает
-        внутренний идентификатор и устанавливает `isSystem` в `false`.
+      operationId: listInfoElements
+      summary: Получить список информационных элементов
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/InformationElementCreateRequestDto'
-      responses:
-        '201':
-          description: Информационный элемент создан
-          headers:
-            Location:
-              description: URL созданного информационного элемента.
-              schema:
-                type: string
-                format: uri
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/InformationElementDto'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-
-  /api/v1/elements/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Внутренний идентификатор информационного элемента.
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-    put:
-      tags:
-        - Информационные элементы
-      operationId: updateInformationElement
-      summary: Обновить информационный элемент
-      description: |
-        Обновляет редактируемые поля информационного элемента. Системные
-        элементы (IANA) защищены от изменения.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/InformationElementUpdateRequestDto'
+              $ref: '#/components/schemas/InfoElementListRequestDto'
       responses:
         '200':
-          description: Обновлённый информационный элемент
+          description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InformationElementDto'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-    delete:
+                $ref: '#/components/schemas/InfoElementListResponseDto'
+
+  /api/v1/elements/create:
+    post:
       tags:
         - Информационные элементы
-      operationId: deleteInformationElement
-      summary: Удалить пользовательский информационный элемент
-      description: Системные элементы (IANA) защищены от удаления.
+      operationId: createInfoElement
+      summary: Создать пользовательский информационный элемент
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InfoElementCreateRequestDto'
       responses:
-        '204':
-          description: Информационный элемент удалён
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoElementCreateResponseDto'
 
-  /api/v1/sensors:
-    get:
+  /api/v1/elements/update:
+    post:
+      tags:
+        - Информационные элементы
+      operationId: updateInfoElement
+      summary: Обновить информационный элемент
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InfoElementUpdateRequestDto'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoElementUpdateResponseDto'
+
+  /api/v1/elements/delete:
+    post:
+      tags:
+        - Информационные элементы
+      operationId: deleteInfoElement
+      summary: Удалить пользовательский информационный элемент
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InfoElementDeleteRequestDto'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoElementDeleteResponseDto'
+
+  /api/v1/sensors/list:
+    post:
       tags:
         - Сенсоры
-      operationId: getSensors
+      operationId: listSensors
       summary: Получить список сенсоров
-      description: |
-        Возвращает сенсоры с вычисленным статусом, текущим IP-адресом и
-        статистикой по пакетам.
-      parameters:
-        - name: includeArchived
-          in: query
-          required: false
-          description: Включать архивные сенсоры в ответ.
-          schema:
-            type: boolean
-            default: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorListRequestDto'
       responses:
         '200':
-          description: Сенсоры
+          description: Success
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/SensorDto'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: '#/components/schemas/SensorListResponseDto'
 
-  /api/v1/sensors/{sensorId}:
-    parameters:
-      - name: sensorId
-        in: path
-        required: true
-        description: Идентификатор сенсора.
-        schema:
-          type: string
-          format: uuid
-    get:
+  /api/v1/sensors/get:
+    post:
       tags:
         - Сенсоры
       operationId: getSensor
       summary: Получить сенсор с шаблонами
-      description: |
-        Возвращает сенсор с вычисленным статусом и его активные шаблоны
-        с расшифровкой информационных элементов для отображения в UI.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorGetRequestDto'
       responses:
         '200':
-          description: Сенсор и его активные шаблоны
+          description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SensorWithTemplatesDto'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-    patch:
+                $ref: '#/components/schemas/SensorGetResponseDto'
+
+  /api/v1/sensors/update:
+    post:
       tags:
         - Сенсоры
       operationId: updateSensor
-      summary: Переименовать сенсор
+      summary: Обновить сенсор
       requestBody:
         required: true
         content:
@@ -217,33 +158,31 @@ paths:
               $ref: '#/components/schemas/SensorUpdateRequestDto'
       responses:
         '200':
-          description: Обновлённый сенсор
+          description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SensorDto'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-    delete:
+                $ref: '#/components/schemas/SensorUpdateResponseDto'
+
+  /api/v1/sensors/delete:
+    post:
       tags:
         - Сенсоры
       operationId: deleteSensor
       summary: Удалить неактивный сенсор
-      description: |
-        Удаляет неактивный сенсор и его шаблоны. Онлайн-сенсор удалить нельзя.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorDeleteRequestDto'
       responses:
-        '204':
-          description: Сенсор удалён
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+        '200':
+          description: Результат удаления
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorDeleteResponseDto'
 
   /api/v1/sensors/heartbeat:
     post:
@@ -251,9 +190,6 @@ paths:
         - Сенсоры
       operationId: sensorHeartbeat
       summary: Принять пакетную статистику сенсоров
-      description: |
-        Принимает от коллектора пакетную статистику по сенсорам и фиксирует
-        активность самого коллектора.
       requestBody:
         required: true
         content:
@@ -261,57 +197,52 @@ paths:
             schema:
               $ref: '#/components/schemas/SensorHeartbeatRequestDto'
       responses:
-        '204':
-          description: Статистика принята
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-
-  /api/v1/templates:
-    get:
-      tags:
-        - Шаблоны
-      operationId: getTemplates
-      summary: Получить все шаблоны
-      description: Выгрузка всех шаблонов при старте коллектора для прогрева кэша.
-      responses:
         '200':
-          description: Шаблоны
+          description: Success
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/IpfixTemplateDto'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: '#/components/schemas/SensorHeartbeatResponseDto'
+
+  /api/v1/templates/list:
     post:
       tags:
         - Шаблоны
-      operationId: saveTemplate
-      summary: Принять шаблон от коллектора
-      description: |
-        Принимает описание шаблона от коллектора. Если шаблон с такими же
-        экспортёром, доменом наблюдения и идентификатором уже существует,
-        он обновляется.
+      operationId: listTemplates
+      summary: Получить список всех шаблонов
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TemplateDefinitionDto'
+              $ref: '#/components/schemas/TemplateListRequestDto'
       responses:
         '200':
-          description: Шаблон сохранён
+          description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/IpfixTemplateDto'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: '#/components/schemas/TemplateListResponseDto'
+
+  /api/v1/templates/save:
+    post:
+      tags:
+        - Шаблоны
+      operationId: saveTemplate
+      summary: Сохранить шаблон
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateSaveRequestDto'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateSaveResponseDto'
 
   /api/v1/reports/query:
     post:
@@ -319,31 +250,19 @@ paths:
         - Отчёты
       operationId: executeReportQuery
       summary: Выполнить динамический отчёт
-      description: |
-        Проверяет запрошенные поля по справочнику информационных элементов,
-        генерирует запрос к ClickHouse и возвращает данные для графиков и
-        таблиц.
-
-        Поля в `groupBy` должны иметь роль `KEY`, поля в `metrics` — роль
-        `METRIC`. Неизвестные поля и неподдерживаемые операторы отклоняются
-        с ошибкой `400`.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReportQueryDto'
+              $ref: '#/components/schemas/ReportQueryRequestDto'
       responses:
         '200':
-          description: Результат отчёта
+          description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReportQueryResultDto'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: '#/components/schemas/ReportQueryResponseDto'
 
 components:
   schemas:
@@ -415,13 +334,141 @@ components:
         - ONLINE
         - OFFLINE
 
-    IpAddressDto:
-      type: string
-      description: IPv4- или IPv6-адрес.
-
-    InformationElementDto:
+    InfoElementRequestDto:
       type: object
-      description: Запись справочника информационных элементов IPFIX.
+      required:
+        - action
+      properties:
+        action:
+          type: string
+      discriminator:
+        propertyName: action
+        mapping:
+          LIST: '#/components/schemas/InfoElementListRequestDto'
+          CREATE: '#/components/schemas/InfoElementCreateRequestDto'
+          UPDATE: '#/components/schemas/InfoElementUpdateRequestDto'
+          DELETE: '#/components/schemas/InfoElementDeleteRequestDto'
+
+    InfoElementListRequestDto:
+      allOf:
+        - $ref: '#/components/schemas/InfoElementRequestDto'
+        - type: object
+          properties:
+            search:
+              type: string
+            role:
+              $ref: '#/components/schemas/ElementRole'
+
+    InfoElementCreateRequestDto:
+      allOf:
+        - $ref: '#/components/schemas/InfoElementRequestDto'
+        - type: object
+          required:
+            - enterpriseId
+            - elementId
+            - fieldName
+            - displayName
+            - dataType
+            - role
+          properties:
+            enterpriseId:
+              type: integer
+              format: int64
+            elementId:
+              type: integer
+              format: int32
+            fieldName:
+              type: string
+            displayName:
+              type: string
+            dataType:
+              $ref: '#/components/schemas/DataType'
+            role:
+              $ref: '#/components/schemas/ElementRole'
+
+    InfoElementUpdateRequestDto:
+      allOf:
+        - $ref: '#/components/schemas/InfoElementRequestDto'
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+              format: int64
+            displayName:
+              type: string
+            dataType:
+              $ref: '#/components/schemas/DataType'
+            role:
+              $ref: '#/components/schemas/ElementRole'
+
+    InfoElementDeleteRequestDto:
+      allOf:
+        - $ref: '#/components/schemas/InfoElementRequestDto'
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+              format: int64
+
+    InfoElementResponseDto:
+      type: object
+      properties:
+        action:
+          type: string
+          nullable: true
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorResponseDto'
+      discriminator:
+        propertyName: action
+        mapping:
+          LIST: '#/components/schemas/InfoElementListResponseDto'
+          CREATE: '#/components/schemas/InfoElementCreateResponseDto'
+          UPDATE: '#/components/schemas/InfoElementUpdateResponseDto'
+          DELETE: '#/components/schemas/InfoElementDeleteResponseDto'
+
+    InfoElementListResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/InfoElementResponseDto'
+        - type: object
+          properties:
+            elements:
+              type: array
+              nullable: true
+              items:
+                $ref: '#/components/schemas/InfoElementDto'
+
+    InfoElementCreateResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/InfoElementResponseDto'
+        - type: object
+          properties:
+            element:
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/InfoElementDto'
+
+    InfoElementUpdateResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/InfoElementResponseDto'
+        - type: object
+          properties:
+            element:
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/InfoElementDto'
+
+    InfoElementDeleteResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/InfoElementResponseDto'
+
+    InfoElementDto:
+      type: object
       required:
         - id
         - enterpriseId
@@ -435,28 +482,20 @@ components:
         id:
           type: integer
           format: int64
-          minimum: 1
           description: Внутренний идентификатор.
         enterpriseId:
           type: integer
           format: int64
-          minimum: 0
-          maximum: 4294967295
           description: Номер предприятия IANA; `0` для стандартных элементов IANA.
         elementId:
           type: integer
           format: int32
-          minimum: 0
-          maximum: 65535
           description: Числовой код элемента в стандартном или вендорском реестре.
         fieldName:
           type: string
-          pattern: '^[A-Za-z][A-Za-z0-9_]*$'
-          maxLength: 64
           description: Уникальное машинное имя поля.
         displayName:
           type: string
-          maxLength: 255
           description: Человекочитаемое имя для UI.
         dataType:
           $ref: '#/components/schemas/DataType'
@@ -465,54 +504,6 @@ components:
         isSystem:
           type: boolean
           description: Системные элементы защищены от изменения и удаления.
-
-    InformationElementCreateRequestDto:
-      type: object
-      description: |
-        Запрос на создание пользовательского информационного элемента. Сервер
-        назначает внутренний идентификатор и устанавливает `isSystem` в `false`.
-      required:
-        - enterpriseId
-        - elementId
-        - fieldName
-        - displayName
-        - dataType
-        - role
-      properties:
-        enterpriseId:
-          type: integer
-          format: int64
-          minimum: 0
-          maximum: 4294967295
-        elementId:
-          type: integer
-          format: int32
-          minimum: 0
-          maximum: 65535
-        fieldName:
-          type: string
-          pattern: '^[A-Za-z][A-Za-z0-9_]*$'
-          maxLength: 64
-        displayName:
-          type: string
-          maxLength: 255
-        dataType:
-          $ref: '#/components/schemas/DataType'
-        role:
-          $ref: '#/components/schemas/ElementRole'
-
-    InformationElementUpdateRequestDto:
-      type: object
-      description: Редактируемые поля пользовательского информационного элемента.
-      minProperties: 1
-      properties:
-        displayName:
-          type: string
-          maxLength: 255
-        dataType:
-          $ref: '#/components/schemas/DataType'
-        role:
-          $ref: '#/components/schemas/ElementRole'
 
     SensorDto:
       type: object
@@ -534,15 +525,13 @@ components:
           description: Постоянный идентификатор сенсора.
         name:
           type: string
-          maxLength: 255
           description: Пользовательское имя сенсора.
         currentIp:
-          $ref: '#/components/schemas/IpAddressDto'
+          type: string
+          description: IPv4- или IPv6-адрес.
         observationDomainId:
           type: integer
           format: int64
-          minimum: 0
-          maximum: 4294967295
           description: Идентификатор домена наблюдения из заголовка IPFIX.
         firstSeenAt:
           type: string
@@ -556,7 +545,6 @@ components:
         packetsReceived:
           type: integer
           format: int64
-          minimum: 0
           description: Накопительное количество принятых пакетов.
         isArchived:
           type: boolean
@@ -564,15 +552,137 @@ components:
         status:
           $ref: '#/components/schemas/SensorStatus'
 
-    SensorUpdateRequestDto:
+    SensorRequestDto:
       type: object
       required:
-        - name
+        - action
       properties:
-        name:
+        action:
           type: string
-          maxLength: 255
-          description: Новое имя сенсора.
+      discriminator:
+        propertyName: action
+        mapping:
+          LIST: '#/components/schemas/SensorListRequestDto'
+          GET: '#/components/schemas/SensorGetRequestDto'
+          UPDATE: '#/components/schemas/SensorUpdateRequestDto'
+          DELETE: '#/components/schemas/SensorDeleteRequestDto'
+          HEARTBEAT: '#/components/schemas/SensorHeartbeatRequestDto'
+
+    SensorListRequestDto:
+      description: Запрос LIST — получить список сенсоров.
+      allOf:
+        - $ref: '#/components/schemas/SensorRequestDto'
+        - type: object
+          properties:
+            includeArchived:
+              type: boolean
+              description: Включать архивные сенсоры в ответ.
+
+    SensorGetRequestDto:
+      description: Запрос GET — получить сенсор с активными шаблонами.
+      allOf:
+        - $ref: '#/components/schemas/SensorRequestDto'
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: Идентификатор сенсора.
+
+    SensorUpdateRequestDto:
+      description: Запрос UPDATE — обновить сенсор.
+      allOf:
+        - $ref: '#/components/schemas/SensorRequestDto'
+        - type: object
+          required:
+            - id
+            - name
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: Идентификатор сенсора.
+            name:
+              type: string
+              description: Новое имя сенсора.
+
+    SensorDeleteRequestDto:
+      description: Запрос DELETE — удалить неактивный сенсор.
+      allOf:
+        - $ref: '#/components/schemas/SensorRequestDto'
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: Идентификатор сенсора.
+
+    SensorResponseDto:
+      type: object
+      properties:
+        action:
+          type: string
+          nullable: true
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorResponseDto'
+      discriminator:
+        propertyName: action
+        mapping:
+          LIST: '#/components/schemas/SensorListResponseDto'
+          GET: '#/components/schemas/SensorGetResponseDto'
+          UPDATE: '#/components/schemas/SensorUpdateResponseDto'
+          DELETE: '#/components/schemas/SensorDeleteResponseDto'
+          HEARTBEAT: '#/components/schemas/SensorHeartbeatResponseDto'
+
+    SensorListResponseDto:
+      description: Ответ LIST — список сенсоров.
+      allOf:
+        - $ref: '#/components/schemas/SensorResponseDto'
+        - type: object
+          properties:
+            sensors:
+              type: array
+              nullable: true
+              items:
+                $ref: '#/components/schemas/SensorDto'
+
+    SensorGetResponseDto:
+      description: Ответ GET — сенсор и его активные шаблоны.
+      allOf:
+        - $ref: '#/components/schemas/SensorResponseDto'
+        - type: object
+          properties:
+            sensor:
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/SensorWithTemplatesDto'
+
+    SensorUpdateResponseDto:
+      description: Ответ UPDATE — обновлённый сенсор.
+      allOf:
+        - $ref: '#/components/schemas/SensorResponseDto'
+        - type: object
+          properties:
+            sensor:
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/SensorDto'
+
+    SensorDeleteResponseDto:
+      description: Ответ DELETE.
+      allOf:
+        - $ref: '#/components/schemas/SensorResponseDto'
+
+    SensorHeartbeatResponseDto:
+      description: Ответ HEARTBEAT.
+      allOf:
+        - $ref: '#/components/schemas/SensorResponseDto'
 
     SensorWithTemplatesDto:
       description: Сенсор и его активные шаблоны.
@@ -585,21 +695,20 @@ components:
             templates:
               type: array
               items:
-                $ref: '#/components/schemas/IpfixTemplateDto'
+                $ref: '#/components/schemas/TemplateDto'
 
     SensorHeartbeatRequestDto:
-      type: object
-      description: |
-        Пакетная статистика активности сенсоров от коллектора за интервал
-        с предыдущей отправки heartbeat.
-      required:
-        - sensors
-      properties:
-        sensors:
-          type: array
-          minItems: 1
-          items:
-            $ref: '#/components/schemas/SensorHeartbeatDto'
+      description: Запрос HEARTBEAT — пакетная статистика активности сенсоров.
+      allOf:
+        - $ref: '#/components/schemas/SensorRequestDto'
+        - type: object
+          required:
+            - sensors
+          properties:
+            sensors:
+              type: array
+              items:
+                $ref: '#/components/schemas/SensorHeartbeatDto'
 
     SensorHeartbeatDto:
       type: object
@@ -611,17 +720,15 @@ components:
         - lastSeenAt
       properties:
         exporterIp:
-          $ref: '#/components/schemas/IpAddressDto'
+          type: string
+          description: IPv4- или IPv6-адрес.
         observationDomainId:
           type: integer
           format: int64
-          minimum: 0
-          maximum: 4294967295
           description: Идентификатор домена наблюдения из заголовка IPFIX.
         packetsReceived:
           type: integer
           format: int64
-          minimum: 0
           description: |
             Количество пакетов, принятых от сенсора за интервал с предыдущей
             отправки статистики (приращение). Накопительный счётчик ведёт
@@ -642,55 +749,104 @@ components:
         position:
           type: integer
           format: int32
-          minimum: 0
-          maximum: 65535
           description: Позиция поля в шаблоне, начиная с нуля.
         enterpriseId:
           type: integer
           format: int64
-          minimum: 0
-          maximum: 4294967295
           description: Номер предприятия из пакета шаблона.
         elementId:
           type: integer
           format: int32
-          minimum: 0
-          maximum: 65535
           description: Код элемента из пакета шаблона.
 
-    TemplateDefinitionDto:
+    TemplateRequestDto:
       type: object
-      description: Определение шаблона IPFIX, полученное от сенсора.
       required:
-        - exporterIp
-        - observationDomainId
-        - templateId
-        - exportedAt
-        - fields
+        - action
       properties:
-        exporterIp:
-          $ref: '#/components/schemas/IpAddressDto'
-        observationDomainId:
-          type: integer
-          format: int64
-          minimum: 0
-          maximum: 4294967295
-          description: Домен наблюдения шаблона.
-        templateId:
-          type: integer
-          format: int32
-          minimum: 256
-          maximum: 65535
-          description: Идентификатор шаблона, назначенный сенсором.
-        exportedAt:
+        action:
           type: string
-          format: date-time
-          description: Время экспорта шаблона сенсором.
-        fields:
+      discriminator:
+        propertyName: action
+        mapping:
+          LIST: '#/components/schemas/TemplateListRequestDto'
+          SAVE: '#/components/schemas/TemplateSaveRequestDto'
+
+    TemplateListRequestDto:
+      description: Запрос LIST — получить список всех шаблонов.
+      allOf:
+        - $ref: '#/components/schemas/TemplateRequestDto'
+
+    TemplateSaveRequestDto:
+      description: Запрос SAVE — сохранить шаблон.
+      allOf:
+        - $ref: '#/components/schemas/TemplateRequestDto'
+        - type: object
+          required:
+            - exporterIp
+            - observationDomainId
+            - templateId
+            - exportedAt
+            - fields
+          properties:
+            exporterIp:
+              type: string
+              description: IPv4- или IPv6-адрес.
+            observationDomainId:
+              type: integer
+              format: int64
+              description: Домен наблюдения шаблона.
+            templateId:
+              type: integer
+              format: int32
+              description: Идентификатор шаблона, назначенный сенсором.
+            exportedAt:
+              type: string
+              format: date-time
+              description: Время экспорта шаблона сенсором.
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/TemplateFieldDefinitionDto'
+
+    TemplateResponseDto:
+      type: object
+      properties:
+        action:
+          type: string
+          nullable: true
+        errors:
           type: array
-          minItems: 1
           items:
-            $ref: '#/components/schemas/TemplateFieldDefinitionDto'
+            $ref: '#/components/schemas/ErrorResponseDto'
+      discriminator:
+        propertyName: action
+        mapping:
+          LIST: '#/components/schemas/TemplateListResponseDto'
+          SAVE: '#/components/schemas/TemplateSaveResponseDto'
+
+    TemplateListResponseDto:
+      description: Ответ LIST — список шаблонов.
+      allOf:
+        - $ref: '#/components/schemas/TemplateResponseDto'
+        - type: object
+          properties:
+            templates:
+              type: array
+              nullable: true
+              items:
+                $ref: '#/components/schemas/TemplateDto'
+
+    TemplateSaveResponseDto:
+      description: Ответ SAVE — сохранённый шаблон.
+      allOf:
+        - $ref: '#/components/schemas/TemplateResponseDto'
+        - type: object
+          properties:
+            template:
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/TemplateDto'
 
     TemplateFieldDto:
       type: object
@@ -705,37 +861,29 @@ components:
         id:
           type: integer
           format: int64
-          minimum: 1
           description: Внутренний идентификатор.
         templateId:
           type: integer
           format: int64
-          minimum: 1
           description: Внутренний идентификатор родительского шаблона.
         position:
           type: integer
           format: int32
-          minimum: 0
-          maximum: 65535
           description: Позиция поля в шаблоне, начиная с нуля.
         enterpriseId:
           type: integer
           format: int64
-          minimum: 0
-          maximum: 4294967295
           description: Номер предприятия из пакета шаблона.
         elementId:
           type: integer
           format: int32
-          minimum: 0
-          maximum: 65535
           description: Код элемента из пакета шаблона.
         informationElement:
           description: Расшифрованный информационный элемент; отсутствует, если элемент неизвестен.
           allOf:
-            - $ref: '#/components/schemas/InformationElementDto'
+            - $ref: '#/components/schemas/InfoElementDto'
 
-    IpfixTemplateDto:
+    TemplateDto:
       type: object
       description: Шаблон, анонсированный сенсором.
       required:
@@ -749,7 +897,6 @@ components:
         id:
           type: integer
           format: int64
-          minimum: 1
           description: Внутренний идентификатор шаблона.
         sensorId:
           type: string
@@ -758,14 +905,10 @@ components:
         observationDomainId:
           type: integer
           format: int64
-          minimum: 0
-          maximum: 4294967295
           description: Домен наблюдения шаблона.
         templateId:
           type: integer
           format: int32
-          minimum: 256
-          maximum: 65535
           description: Идентификатор шаблона, назначенный сенсором.
         exportedAt:
           type: string
@@ -785,7 +928,7 @@ components:
       properties:
         field:
           type: string
-          description: InformationElement.fieldName с ролью METRIC.
+          description: InfoElement.fieldName с ролью METRIC.
         aggregation:
           $ref: '#/components/schemas/AggregationType'
 
@@ -799,62 +942,69 @@ components:
       properties:
         field:
           type: string
-          description: Имя поля `InformationElement.fieldName`.
+          description: Имя поля `InfoElement.fieldName`.
         operator:
           $ref: '#/components/schemas/FilterOperator'
         value:
           type: string
-          nullable: false
           description: Скалярное значение для операторов сравнения.
 
-    ReportQueryDto:
+    ReportRequestDto:
       type: object
-      description: Запрос динамического отчёта.
       required:
-        - from
-        - to
-        - metrics
+        - action
       properties:
-        sensorIds:
-          type: array
-          description: Сенсоры для включения; пустой список или отсутствие — все сенсоры.
-          items:
-            type: string
-            format: uuid
-        from:
+        action:
           type: string
-          format: date-time
-          description: Начало периода отчёта (включительно).
-        to:
-          type: string
-          format: date-time
-          description: Конец периода отчёта (не включая).
-        step:
-          type: string
-          pattern: '^[1-9][0-9]*[smhd]$'
-          default: '1m'
-          description: Размер временного интервала, например `1m`, `5m`, `1h` или `1d`.
-        groupBy:
-          type: array
-          description: Значения InformationElement.fieldName с ролью KEY.
-          items:
-            type: string
-        metrics:
-          type: array
-          minItems: 1
-          items:
-            $ref: '#/components/schemas/ReportMetricDto'
-        filters:
-          type: array
-          items:
-            $ref: '#/components/schemas/ReportFilterDto'
-        limit:
-          type: integer
-          format: int32
-          minimum: 1
-          maximum: 10000
-          default: 1000
-          description: Максимальное количество возвращаемых строк.
+      discriminator:
+        propertyName: action
+        mapping:
+          QUERY: '#/components/schemas/ReportQueryRequestDto'
+
+    ReportQueryRequestDto:
+      description: Запрос QUERY — выполнить динамический отчёт.
+      allOf:
+        - $ref: '#/components/schemas/ReportRequestDto'
+        - type: object
+          required:
+            - from
+            - to
+            - metrics
+          properties:
+            sensorIds:
+              type: array
+              description: Сенсоры для включения; пустой список или отсутствие — все сенсоры.
+              items:
+                type: string
+                format: uuid
+            from:
+              type: string
+              format: date-time
+              description: Начало периода отчёта (включительно).
+            to:
+              type: string
+              format: date-time
+              description: Конец периода отчёта (не включая).
+            step:
+              type: string
+              description: Размер временного интервала, например `1m`, `5m`, `1h` или `1d`.
+            groupBy:
+              type: array
+              description: Значения InfoElement.fieldName с ролью KEY.
+              items:
+                type: string
+            metrics:
+              type: array
+              items:
+                $ref: '#/components/schemas/ReportMetricDto'
+            filters:
+              type: array
+              items:
+                $ref: '#/components/schemas/ReportFilterDto'
+            limit:
+              type: integer
+              format: int32
+              description: Максимальное количество возвращаемых строк.
 
     ReportColumnDto:
       type: object
@@ -868,41 +1018,55 @@ components:
           description: Имя выходной колонки (алиас или имя поля).
         field:
           type: string
-          description: Исходное InformationElement.fieldName, если применимо.
+          description: Исходное InfoElement.fieldName, если применимо.
         dataType:
           $ref: '#/components/schemas/DataType'
         role:
           $ref: '#/components/schemas/ElementRole'
 
-    ReportQueryResultDto:
+    ReportResponseDto:
       type: object
-      description: Результат динамического отчёта.
-      required:
-        - columns
-        - rows
-        - totalRows
-        - executionTimeMs
       properties:
-        columns:
+        action:
+          type: string
+          nullable: true
+        errors:
           type: array
           items:
-            $ref: '#/components/schemas/ReportColumnDto'
-        rows:
-          type: array
-          description: Строки, ключами которых являются имена выходных колонок.
-          items:
-            type: object
-            additionalProperties: true
-        totalRows:
-          type: integer
-          format: int64
-          minimum: 0
-          description: Количество строк, возвращённых в ответе.
-        executionTimeMs:
-          type: integer
-          format: int64
-          minimum: 0
-          description: Время выполнения запроса в миллисекундах.
+            $ref: '#/components/schemas/ErrorResponseDto'
+      discriminator:
+        propertyName: action
+        mapping:
+          QUERY: '#/components/schemas/ReportQueryResponseDto'
+
+    ReportQueryResponseDto:
+      description: Ответ QUERY — результат динамического отчёта.
+      allOf:
+        - $ref: '#/components/schemas/ReportResponseDto'
+        - type: object
+          properties:
+            columns:
+              type: array
+              nullable: true
+              items:
+                $ref: '#/components/schemas/ReportColumnDto'
+            rows:
+              type: array
+              nullable: true
+              description: Строки, ключами которых являются имена выходных колонок.
+              items:
+                type: object
+                additionalProperties: true
+            totalRows:
+              type: integer
+              format: int64
+              nullable: true
+              description: Количество строк, возвращённых в ответе.
+            executionTimeMs:
+              type: integer
+              format: int64
+              nullable: true
+              description: Время выполнения запроса в миллисекундах.
 
     ErrorResponseDto:
       type: object
@@ -920,35 +1084,3 @@ components:
           type: object
           additionalProperties: true
           description: Дополнительные детали ошибки.
-
-  responses:
-    BadRequest:
-      description: Некорректные параметры запроса или тело запроса.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorResponseDto'
-    Forbidden:
-      description: Операция не разрешена для этого ресурса.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorResponseDto'
-    NotFound:
-      description: Запрошенный ресурс не найден.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorResponseDto'
-    Conflict:
-      description: Запрос конфликтует с текущим состоянием ресурса.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorResponseDto'
-    InternalServerError:
-      description: Внутренняя ошибка сервера.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorResponseDto'

@@ -1,9 +1,10 @@
 package me.alexand.traffic.analyzer.common.context
 
-import me.alexand.traffic.analyzer.common.models.InfoElement
-import me.alexand.traffic.analyzer.common.models.InfoElementCreate
-import me.alexand.traffic.analyzer.common.models.InfoElementFilter
-import me.alexand.traffic.analyzer.common.models.InfoElementUpdate
+import me.alexand.traffic.analyzer.common.models.infoelements.InfoElement
+import me.alexand.traffic.analyzer.common.models.infoelements.InfoElementAction
+import me.alexand.traffic.analyzer.common.models.infoelements.InfoElementCreate
+import me.alexand.traffic.analyzer.common.models.infoelements.InfoElementFilter
+import me.alexand.traffic.analyzer.common.models.infoelements.InfoElementUpdate
 
 /**
  * Атрибуты контекста для сценариев работы с информационными элементами.
@@ -11,6 +12,8 @@ import me.alexand.traffic.analyzer.common.models.InfoElementUpdate
  * @author Alexander Sidorov
  */
 var HandlerContext.infoElementId: Long by RequiredAttribute()
+
+var HandlerContext.infoElementAction: InfoElementAction? by OptionalAttribute()
 
 var HandlerContext.infoElementCreate: InfoElementCreate? by OptionalAttribute()
 
