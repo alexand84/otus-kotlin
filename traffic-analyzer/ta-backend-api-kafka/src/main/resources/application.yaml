@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: ta-backend-api-kafka
+  jackson:
+    default-property-inclusion: non_null
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: traffic-analyzer
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.use.type.headers: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+app:
+  kafka:
+    topics:
+      info-elements:
+        request: info-elements-request
+        response: info-elements-response
+      sensors:
+        request: sensors-request
+        response: sensors-response
+      templates:
+        request: templates-request
+        response: templates-response
+      reports:
+        request: reports-request
+        response: reports-response

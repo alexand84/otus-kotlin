@@ -28,7 +28,7 @@ services:
     networks:
       - ipfix_bridge
     ports:
-      - "9192:9092"
+      - "9092:9092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -143,15 +143,28 @@ services:
       opensearch:
         condition: service_healthy
 
+  app:
+    build:
+      context: ../..
+      dockerfile: traffic-analyzer/ta-backend-api-ktor/Dockerfile
+      network: host
+    container_name: ipfix-app
+    networks:
+      - ipfix_bridge
+    expose:
+      - "8080"
+
   envoy:
-    image: envoyproxy/envoy:v1.29.0  # Use the official Envoy proxy image
+    image: envoyproxy/envoy:v1.29.0
+    container_name: ipfix-envoy
     networks:
       - ipfix_bridge
     volumes:
-      - ./volumes/envoy/envoy.yml:/etc/envoy/envoy.yml  # Mount your Envoy configuration file
-    #      - ./envoy/certs:/etc/envoy/certs  # Mount your TLS certificates
+      - ./volumes/envoy/envoy.yml:/etc/envoy/envoy.yaml
     ports:
       - "8080:8080"
+    depends_on:
+      - app
 
 volumes:
   ipfix_pg_data:

@@ -1,0 +1,8 @@
+ktor:
+  deployment:
+    port: 8080
+  application:
+    modules:
+      - me.alexand.traffic.analyzer.backend.app.ktor.plugins.ContentNegotiationKt.configureContentNegotiation
+      - me.alexand.traffic.analyzer.backend.app.ktor.plugins.StatusPagesKt.configureStatusPages
+      - me.alexand.traffic.analyzer.backend.app.ktor.RoutingKt.configureRouting

@@ -4,6 +4,7 @@ import me.alexand.traffic.analyzer.api.v1.dto.ReportColumnDto
 import me.alexand.traffic.analyzer.api.v1.dto.ReportFilterDto
 import me.alexand.traffic.analyzer.api.v1.dto.ReportMetricDto
 import me.alexand.traffic.analyzer.api.v1.dto.ReportQueryRequestDto
+import me.alexand.traffic.analyzer.api.v1.dto.ReportRequestDto
 import me.alexand.traffic.analyzer.api.v1.dto.ReportQueryResponseDto
 import me.alexand.traffic.analyzer.api.v1.dto.ReportResponseDto
 import me.alexand.traffic.analyzer.api.v1.mappers.exceptions.UnknownActionException
@@ -21,6 +22,12 @@ import me.alexand.traffic.analyzer.common.models.reports.ReportQueryResult
 /**
  * @author Alexander Sidorov
  */
+fun HandlerContext.fromTransport(request: ReportRequestDto) {
+    when (request) {
+        is ReportQueryRequestDto -> fromTransport(request)
+    }
+}
+
 fun HandlerContext.fromTransport(request: ReportQueryRequestDto) {
     reportAction = ReportAction.QUERY
     reportQuery = request.toInternal()

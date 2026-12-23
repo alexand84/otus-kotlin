@@ -9,6 +9,9 @@ import java.util.*
  */
 val HandlerContext.errors: MutableList<AppError> by DefaultAttribute("errors") { mutableListOf() }
 
+val HandlerContext.isFailed: Boolean
+    get() = errors.isNotEmpty()
+
 val HandlerContext.startedAt: Instant by DefaultAttribute("startedAt") { Instant.now() }
 
 var HandlerContext.requestId: String by DefaultAttribute("requestId") { UUID.randomUUID().toString() }
