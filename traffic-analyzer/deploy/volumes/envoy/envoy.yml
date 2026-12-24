@@ -1,5 +1,4 @@
 admin:
-  access_log_path: /tmp/admin_access.log
   address:
     socket_address:
       address: 0.0.0.0
@@ -24,8 +23,12 @@ static_resources:
                   - name: local_service
                     domains: [ "*" ]
                     routes:
-                      - match: { path: "/" }
+                      - match: { prefix: "/" }
                         route: { cluster: app }
+              http_filters:
+                - name: envoy.filters.http.router
+                  typed_config:
+                    "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
   clusters:
     - name: app
       connect_timeout: 30s

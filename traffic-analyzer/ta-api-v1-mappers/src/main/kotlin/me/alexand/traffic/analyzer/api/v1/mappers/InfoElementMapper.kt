@@ -8,6 +8,15 @@ import me.alexand.traffic.analyzer.common.models.infoelements.*
 /**
  * @author Alexander Sidorov
  */
+fun HandlerContext.fromTransport(request: InfoElementRequestDto) {
+    when (request) {
+        is InfoElementListRequestDto -> fromTransport(request)
+        is InfoElementCreateRequestDto -> fromTransport(request)
+        is InfoElementUpdateRequestDto -> fromTransport(request)
+        is InfoElementDeleteRequestDto -> fromTransport(request)
+    }
+}
+
 fun HandlerContext.fromTransport(request: InfoElementListRequestDto) {
     infoElementAction = InfoElementAction.LIST
     infoElementFilter = request.toInternal()

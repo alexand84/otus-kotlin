@@ -9,6 +9,13 @@ import java.time.ZoneOffset
 /**
  * @author Alexander Sidorov
  */
+fun HandlerContext.fromTransport(request: TemplateRequestDto) {
+    when (request) {
+        is TemplateListRequestDto -> fromTransport(request)
+        is TemplateSaveRequestDto -> fromTransport(request)
+    }
+}
+
 fun HandlerContext.fromTransport(request: TemplateListRequestDto) {
     templateAction = TemplateAction.LIST
 }

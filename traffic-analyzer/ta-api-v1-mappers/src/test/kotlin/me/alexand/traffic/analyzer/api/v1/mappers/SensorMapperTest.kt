@@ -68,8 +68,6 @@ class SensorMapperTest {
         status = SensorStatus.ONLINE,
     )
 
-    private val online = { _: Sensor -> SensorStatus.ONLINE }
-
     @Test
     fun `maps list request into context`() {
         val context = HandlerContext()
@@ -160,7 +158,7 @@ class SensorMapperTest {
         val context = HandlerContext()
         context.sensor = sensor
 
-        assertEquals(sensorDto, context.toTransportSensor(online))
+        assertEquals(sensorDto, context.toTransportSensor())
     }
 
     @Test
@@ -171,9 +169,7 @@ class SensorMapperTest {
             sensor.copy(id = UUID.randomUUID(), name = "collector-2", lastSeenAt = null),
         )
 
-        val result = requireNotNull(context.toTransportSensors { current ->
-            if (current.lastSeenAt == null) SensorStatus.OFFLINE else SensorStatus.ONLINE
-        })
+        val result = requireNotNull(context.toTransportSensors())
 
         assertEquals(listOf(SensorStatus.ONLINE, SensorStatus.OFFLINE), result.map { it.status })
         assertNull(result[1].lastSeenAt)
@@ -187,7 +183,7 @@ class SensorMapperTest {
 
         assertEquals(
             SensorListResponseDto(sensors = listOf(sensorDto), errors = emptyList()),
-            context.toTransportSensorResponse(online)
+            context.toTransportSensorResponse()
         )
     }
 
@@ -214,7 +210,7 @@ class SensorMapperTest {
                 ),
                 errors = emptyList(),
             ),
-            context.toTransportSensorResponse(online)
+            context.toTransportSensorResponse()
         )
     }
 
@@ -226,7 +222,7 @@ class SensorMapperTest {
 
         assertEquals(
             SensorUpdateResponseDto(sensor = sensorDto, errors = emptyList()),
-            context.toTransportSensorResponse(online)
+            context.toTransportSensorResponse()
         )
     }
 
@@ -235,7 +231,7 @@ class SensorMapperTest {
         val context = HandlerContext()
         context.sensorAction = SensorAction.DELETE
 
-        val result = context.toTransportSensorResponse(online)
+        val result = context.toTransportSensorResponse()
 
         assertTrue(result is SensorDeleteResponseDto)
         assertEquals(emptyList<ErrorResponseDto>(), result.errors)
@@ -246,7 +242,7 @@ class SensorMapperTest {
         val context = HandlerContext()
         context.sensorAction = SensorAction.HEARTBEAT
 
-        val result = context.toTransportSensorResponse(online)
+        val result = context.toTransportSensorResponse()
 
         assertTrue(result is SensorHeartbeatResponseDto)
         assertEquals(emptyList<ErrorResponseDto>(), result.errors)
@@ -263,7 +259,7 @@ class SensorMapperTest {
                 sensors = null,
                 errors = listOf(ErrorResponseDto(code = "INTERNAL", message = "Ошибка")),
             ),
-            context.toTransportSensorResponse(online)
+            context.toTransportSensorResponse()
         )
     }
 
@@ -272,7 +268,7 @@ class SensorMapperTest {
         val context = HandlerContext()
 
         val exception = assertThrows(UnknownActionException::class.java) {
-            context.toTransportSensorResponse(online)
+            context.toTransportSensorResponse()
         }
         assertEquals("Тип сценария сенсора не задан", exception.message)
     }
@@ -281,7 +277,7 @@ class SensorMapperTest {
     fun `returns null when sensor is not formed`() {
         val context = HandlerContext()
 
-        assertNull(context.toTransportSensor(online))
-        assertNull(context.toTransportSensors(online))
+        assertNull(context.toTransportSensor())
+        assertNull(context.toTransportSensors())
     }
 }

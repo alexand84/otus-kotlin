@@ -1,6 +1,7 @@
 package me.alexand.traffic.analyzer.api.v1.mappers
 
 import me.alexand.traffic.analyzer.api.v1.dto.SensorDeleteRequestDto
+import me.alexand.traffic.analyzer.api.v1.dto.SensorRequestDto
 import me.alexand.traffic.analyzer.api.v1.dto.SensorDeleteResponseDto
 import me.alexand.traffic.analyzer.api.v1.dto.SensorDto
 import me.alexand.traffic.analyzer.api.v1.dto.SensorGetRequestDto
@@ -34,6 +35,16 @@ import java.time.ZoneOffset
 /**
  * @author Alexander Sidorov
  */
+fun HandlerContext.fromTransport(request: SensorRequestDto) {
+    when (request) {
+        is SensorListRequestDto -> fromTransport(request)
+        is SensorGetRequestDto -> fromTransport(request)
+        is SensorUpdateRequestDto -> fromTransport(request)
+        is SensorDeleteRequestDto -> fromTransport(request)
+        is SensorHeartbeatRequestDto -> fromTransport(request)
+    }
+}
+
 fun HandlerContext.fromTransport(request: SensorListRequestDto) {
     sensorAction = SensorAction.LIST
     sensorFilter = SensorFilter(includeArchived = request.includeArchived ?: false)
@@ -60,23 +71,23 @@ fun HandlerContext.fromTransport(request: SensorHeartbeatRequestDto) {
     sensorHeartbeats = request.sensors.map { it.toInternal() }
 }
 
-fun HandlerContext.toTransportSensorResponse(status: (Sensor) -> SensorStatus): SensorResponseDto {
+fun HandlerContext.toTransportSensorResponse(): SensorResponseDto {
     val action = sensorAction
         ?: throw UnknownActionException("Тип сценария сенсора не задан")
 
     return when (action) {
         SensorAction.LIST -> SensorListResponseDto(
-            sensors = toTransportSensors(status),
+            sensors = toTransportSensors(),
             errors = toTransportErrors(),
         )
 
         SensorAction.GET -> SensorGetResponseDto(
-            sensor = toTransportSensorWithTemplates(status),
+            sensor = toTransportSensorWithTemplates(),
             errors = toTransportErrors(),
         )
 
         SensorAction.UPDATE -> SensorUpdateResponseDto(
-            sensor = toTransportSensor(status),
+            sensor = toTransportSensor(),
             errors = toTransportErrors(),
         )
 
@@ -90,13 +101,13 @@ fun HandlerContext.toTransportSensorResponse(status: (Sensor) -> SensorStatus): 
     }
 }
 
-fun HandlerContext.toTransportSensor(status: (Sensor) -> SensorStatus): SensorDto? =
-    sensor?.let { it.toTransport(status(it)) }
+fun HandlerContext.toTransportSensor(): SensorDto? =
+    sensor?.let { it.toTransport(sensorStatus(it)) }
 
-fun HandlerContext.toTransportSensors(status: (Sensor) -> SensorStatus): List<SensorDto>? =
-    sensors?.map { it.toTransport(status(it)) }
+fun HandlerContext.toTransportSensors(): List<SensorDto>? =
+    sensors?.map { it.toTransport(sensorStatus(it)) }
 
-internal fun HandlerContext.toTransportSensorWithTemplates(status: (Sensor) -> SensorStatus): SensorWithTemplatesDto? =
+internal fun HandlerContext.toTransportSensorWithTemplates(): SensorWithTemplatesDto? =
     sensor?.let { current ->
         SensorWithTemplatesDto(
             id = current.id,
@@ -107,10 +118,13 @@ internal fun HandlerContext.toTransportSensorWithTemplates(status: (Sensor) -> S
             lastSeenAt = current.lastSeenAt?.atOffset(ZoneOffset.UTC),
             packetsReceived = current.packetsReceived,
             isArchived = current.isArchived,
-            status = status(current),
+            status = sensorStatus(current),
             templates = toTransportTemplates().orEmpty(),
         )
     }
+
+fun sensorStatus(sensor: Sensor): SensorStatus =
+    if (sensor.lastSeenAt == null) SensorStatus.OFFLINE else SensorStatus.ONLINE
 
 internal fun Sensor.toTransport(status: SensorStatus): SensorDto = SensorDto(
     id = id,
